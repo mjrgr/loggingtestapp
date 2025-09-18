@@ -1,6 +1,0 @@
-{
-  "template": "*",
-  "settings": {
-    "number_of_replicas": 1
-  }
-}

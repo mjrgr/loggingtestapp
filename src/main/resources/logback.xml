@@ -20,7 +20,6 @@
     </appender>
 
     <appender name="stdout" class="ch.qos.logback.core.ConsoleAppender">
-        <withJansi>true</withJansi>
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <Pattern>${logPattern}</Pattern>
             <charset>UTF-8</charset>

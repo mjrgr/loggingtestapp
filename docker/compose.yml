@@ -1,0 +1,59 @@
+services:
+  # Logging Application Service
+  logging-app:
+    image: gradle
+    container_name: logging-app
+    environment:
+      - TZ=Europe/Paris
+      - logsDir=/tmp/la
+    working_dir: /logging-app
+    volumes:
+      - "..:/logging-app"
+      - "./la-logs:/tmp/la:rw"
+    command: gradle bootRun
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: [ "CMD", "curl", "http://localhost:8080/actuator/health" ]
+
+  # opensearch services
+  opensearch:
+    image: opensearchproject/opensearch:3
+    container_name: opensearch
+    environment:
+      - 'discovery.type=single-node'
+      - 'OPENSEARCH_INITIAL_ADMIN_PASSWORD=M3i7s/Mh1Dou'
+      - 'TZ=Europe/Paris'
+      - 'ACTION.AUTO_CREATE_INDEX=true'
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: [ "CMD", "curl", "-k", "-u", "admin:M3i7s/Mh1Dou", "https://opensearch:9200/_cluster/health"]
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:3
+    container_name: opensearch-dashboards
+    environment:
+      - 'OPENSEARCH_HOSTS=["https://opensearch:9200"]'
+      - 'TZ=Europe/Paris'
+    ports:
+      - "5601:5601"
+    healthcheck:
+      test: [ "CMD", "curl", "-k", "-u", "admin:Policy001*@", "http://opensearch-dashboards:5601/api/status"]
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+
+  # FileBeat Service
+  filebeat:
+    image: fluent/fluent-bit
+    container_name: fluentbit
+    volumes:
+      - ./fluentbit:/fluent-bit/etc:ro
+      - ./la-logs:/tmp/la:ro
+    environment:
+      - TZ=Europe/Paris
+    depends_on:
+      opensearch:
+        condition: service_healthy
